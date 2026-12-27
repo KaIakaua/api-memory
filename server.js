@@ -14,6 +14,11 @@ app.get("/", (req, res) => {
     res.json({ message: "API is running" });
 })
 
+const messagesRouter = require("./routes/messages");
+app.use("/api/messages", messagesRouter);
+const drawingsRouter = require("./routes/drawings");
+app.use("/api/drawings", drawingsRouter);
+
 // Connect to MongoDB
 mongoose.connect(process.env.MONGO_URI)
     .then(() => {
@@ -26,3 +31,6 @@ mongoose.connect(process.env.MONGO_URI)
     .catch((err) => {
         console.error("Error connecting to MongoDB:", err);
     });
+    
+
+
