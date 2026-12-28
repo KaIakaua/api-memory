@@ -8,14 +8,20 @@ router.get("/search", async (req, res) => {
     if (!query) return res.json([]);
 
     try {
-        const search = await ytSearch(query);
-        const results = search.videos.slice(0, 5).map((v) => ({
-            title: v.title,
-            artist: v.author.name,
-            cover: v.thumbnail,
-            url: v.url,
-            platform: "youtube",
-        }));
+        const hasMusicWord = /\b(song|music|audio|lyrics|remix|ost|cover|live|track)\b/i.test(query);
+        const searchQuery = hasMusicWord ? query : `${query} song`;
+
+        const search = await ytSearch(searchQuery);
+        const results = search.videos
+            .filter((v) => v.seconds > 20 && v.seconds <= 900)
+            .slice(0, 5)
+            .map((v) => ({
+                title: v.title,
+                artist: v.author.name,
+                cover: v.thumbnail,
+                url: v.url.replace(/^https?:\/\/youtube\.com/, "https://www.youtube.com"),
+                platform: "youtube",
+         }));
 
         res.json(results);
     } catch (err) {

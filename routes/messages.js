@@ -2,8 +2,6 @@ const express = require('express');
 const router = express.Router();
 const Message = require('../models/Message');
 
-console.log("WEBHOOK URL CHECK:", process.env.DISCORD_WEBHOOK_URL);
-
 // GET all messages
 router.get("/", async (req, res) => {
     try {
@@ -95,8 +93,6 @@ router.post("/", async (req, res) => {
 router.delete("/:id", async (req, res) => {
     try {
         const password = req.headers['x-admin-password'];
-        console.log("Sent header:", JSON.stringify(password));
-        console.log("From .env:", JSON.stringify(process.env.ADMIN_PASSWORD));
 
         if (!password || password !== process.env.ADMIN_PASSWORD) {
             return res.status(403).json({ error: "Unauthorized" });
