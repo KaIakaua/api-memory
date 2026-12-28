@@ -16,7 +16,6 @@ router.get("/", async (req, res) => {
 
 // POST a new message
 router.post("/", async (req, res) => {
-    console.log("POST /api/messages route was hit!")
     try {
         const text = (req.body.text || "").trim();
         const site = req.body.site === "neocities" ? "neocities" : "github";
@@ -33,18 +32,14 @@ router.post("/", async (req, res) => {
         if (process.env.DISCORD_WEBHOOK_URL) {
 
             try {
-                const discordRes = await fetch(process.env.DISCORD_WEBHOOK_URL, {
+                const userId = process.env.DISCORD_USER_ID;
+                const ping = userId ? `<@${userId}>` : "";
+
+                await fetch(process.env.DISCORD_WEBHOOK_URL, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ content: `📬 **New Anon Message:** "${text}"` }),
+                    body: JSON.stringify({ content: `${ping}📬 **New Anon Message:** "${text}"` }),
                 });
-
-                if (!discordRes.ok) {
-                    const errText = await discordRes.text();
-                    console.error("Discord rejected webhook:", discordRes.status, errText);
-                } else {
-                    console.log("Discord ping sent successfully!");
-                }
             } catch (err) {
                 console.error("Discord fetch network error:", err);
             }

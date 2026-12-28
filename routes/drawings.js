@@ -26,11 +26,28 @@ router.post("/", async (req, res) => {
         const newDrawing = await Drawing.create({ image, site });
 
         if (process.env.DISCORD_WEBHOOK_URL) {
-            await fetch(process.env.DISCORD_WEBHOOK_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ content: `🎨 **New Anon Drawing:**` }),
-            }).catch(err => console.error("Failed to send Discord webhook:", err));
+            try {
+                const userId = process.env.DISCORD_USER_ID;
+                const ping = userId ? `<@${userId}> ` : "";
+
+                const base64Data = image.replace(/^data:image\/png;base64,/, "");
+                const buffer = Buffer.from(base64Data, 'base64');
+
+                const formData = new FormData();
+                formData.append("content", `${ping}🎨 **New Anon Drawing submitted!**`);
+
+                const filename = `drawing-${Date.now()}.png`;
+
+                const blob = new Blob([buffer], { type: 'image/png' });
+                formData.append("file", blob, filename);
+
+                await fetch(process.env.DISCORD_WEBHOOK_URL, {
+                    method: 'POST',
+                    body: formData
+                });
+            } catch (err) {
+                console.error("Failed to send Discord webhook:", err);
+            }
         }
 
         res.status(201).json(newDrawing);
