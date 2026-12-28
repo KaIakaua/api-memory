@@ -21,7 +21,7 @@ router.get("/search", async (req, res) => {
 
         res.json(results);
     } catch (err) {
-        console.error("Music search error:" err)
+        console.error("Music search error:", err)
         res.status(500).json({ error: "Failed to search songs" });
     }
 })

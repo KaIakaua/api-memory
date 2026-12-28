@@ -15,7 +15,7 @@ const messageSchema = new mongoose.Schema(
         music: {
             title: { type: String, trim: true, maxlength: 150 },
             artist: { type: String, trim: true, maxlength: 150 },
-            cover: { type: String, trim: true }
+            cover: { type: String, trim: true },
             url: { type: String, trim: true, maxlength: 500 },
             platform: { type: String, trim: true },
         },
