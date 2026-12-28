@@ -24,6 +24,15 @@ router.post("/", async (req, res) => {
         }
 
         const newDrawing = await Drawing.create({ image, site });
+
+        if (process.env.DISCORD_WEBHOOK_URL) {
+            await fetch(process.env.DISCORD_WEBHOOK_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ content: `🎨 **New Anon Drawing:**` }),
+            }).catch(err => console.error("Failed to send Discord webhook:", err));
+        }
+
         res.status(201).json(newDrawing);
     } catch (err) {
         res.status(500).json({ error: "Failed to create drawing" });

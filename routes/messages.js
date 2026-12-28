@@ -2,6 +2,8 @@ const express = require('express');
 const router = express.Router();
 const Message = require('../models/Message');
 
+console.log("WEBHOOK URL CHECK:", process.env.DISCORD_WEBHOOK_URL);
+
 // GET all messages
 router.get("/", async (req, res) => {
     try {
@@ -14,6 +16,7 @@ router.get("/", async (req, res) => {
 
 // POST a new message
 router.post("/", async (req, res) => {
+    console.log("POST /api/messages route was hit!")
     try {
         const text = (req.body.text || "").trim();
         const site = req.body.site === "neocities" ? "neocities" : "github";
@@ -26,6 +29,27 @@ router.post("/", async (req, res) => {
         }
 
         const newMessage = await Message.create({ text, site });
+
+        if (process.env.DISCORD_WEBHOOK_URL) {
+
+            try {
+                const discordRes = await fetch(process.env.DISCORD_WEBHOOK_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ content: `📬 **New Anon Message:** "${text}"` }),
+                });
+
+                if (!discordRes.ok) {
+                    const errText = await discordRes.text();
+                    console.error("Discord rejected webhook:", discordRes.status, errText);
+                } else {
+                    console.log("Discord ping sent successfully!");
+                }
+            } catch (err) {
+                console.error("Discord fetch network error:", err);
+            }
+        }
+
         res.status(201).json(newMessage);
     } catch (err) {
         res.status(500).json({ error: "Failed to create message" });
