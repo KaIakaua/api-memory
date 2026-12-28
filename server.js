@@ -32,5 +32,6 @@ mongoose.connect(process.env.MONGO_URI)
         console.error("Error connecting to MongoDB:", err);
     });
     
-
+const musicRoutes = require("./routes/music");
+app.use("/api/music", musicRoutes);
 
