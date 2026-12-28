@@ -3,7 +3,8 @@
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
-    "mongoose": "^9.13.7"
+    "mongoose": "^9.13.7",
+    "yt-search": "^2.13.1"
   },
   "scripts": {
     "start": "node server.js"
@@ -11,7 +12,6 @@
   "name": "api-memory",
   "version": "1.0.0",
   "main": "server.js",
-  "devDependencies": {},
   "repository": {
     "type": "git",
     "url": "git+https://github.com/KaIakaua/api-memory.git"
